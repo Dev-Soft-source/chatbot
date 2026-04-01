@@ -1,71 +1,109 @@
-<a href="https://chat.vercel.ai/">
-  <img alt="Chatbot" src="app/(chat)/opengraph-image.png">
-  <h1 align="center">Chatbot</h1>
-</a>
+# Chatbot
 
-<p align="center">
-    Chatbot (formerly AI Chatbot) is a free, open-source template built with Next.js and the AI SDK that helps you quickly build powerful chatbot applications.
-</p>
+Chatbot is a Next.js + AI SDK starter for building chat applications with model routing, auth, and persistent storage.
 
-<p align="center">
-  <a href="https://chatbot.dev"><strong>Read Docs</strong></a> ·
-  <a href="#features"><strong>Features</strong></a> ·
-  <a href="#model-providers"><strong>Model Providers</strong></a> ·
-  <a href="#deploy-your-own"><strong>Deploy Your Own</strong></a> ·
-  <a href="#running-locally"><strong>Running locally</strong></a>
-</p>
-<br/>
+## Tech Stack
 
-## Features
+- Next.js (App Router)
+- AI SDK
+- Auth.js
+- Drizzle ORM + Postgres
+- Vercel AI Gateway
+- Vercel Blob (optional)
+- Redis (optional)
 
-- [Next.js](https://nextjs.org) App Router
-  - Advanced routing for seamless navigation and performance
-  - React Server Components (RSCs) and Server Actions for server-side rendering and increased performance
-- [AI SDK](https://ai-sdk.dev/docs/introduction)
-  - Unified API for generating text, structured objects, and tool calls with LLMs
-  - Hooks for building dynamic chat and generative user interfaces
-  - Supports OpenAI, Anthropic, Google, xAI, and other model providers via AI Gateway
-- [shadcn/ui](https://ui.shadcn.com)
-  - Styling with [Tailwind CSS](https://tailwindcss.com)
-  - Component primitives from [Radix UI](https://radix-ui.com) for accessibility and flexibility
-- Data Persistence
-  - [Neon Serverless Postgres](https://vercel.com/marketplace/neon) for saving chat history and user data
-  - [Vercel Blob](https://vercel.com/storage/blob) for efficient file storage
-- [Auth.js](https://authjs.dev)
-  - Simple and secure authentication
+## Prerequisites
 
-## Model Providers
+- Node.js 20+
+- `pnpm` 10+
 
-This template uses the [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) to access multiple AI models through a unified interface. Models are configured in `lib/ai/models.ts` with per-model provider routing. Included models: Mistral, Moonshot, DeepSeek, OpenAI, and xAI.
+Install `pnpm` if needed:
 
-### AI Gateway Authentication
+```bash
+npm install -g pnpm
+```
 
-**For Vercel deployments**: Authentication is handled automatically via OIDC tokens.
+## Environment Variables
 
-**For non-Vercel deployments**: You need to provide an AI Gateway API key by setting the `AI_GATEWAY_API_KEY` environment variable in your `.env.local` file.
+Copy `.env.example` to `.env.local`:
 
-With the [AI SDK](https://ai-sdk.dev/docs/introduction), you can also switch to direct LLM providers like [OpenAI](https://openai.com), [Anthropic](https://anthropic.com), [Cohere](https://cohere.com/), and [many more](https://ai-sdk.dev/providers/ai-sdk-providers) with just a few lines of code.
+```bash
+cp .env.example .env.local
+```
 
-## Deploy Your Own
+On Windows PowerShell:
 
-You can deploy your own version of Chatbot to Vercel with one click:
+```powershell
+Copy-Item .env.example .env.local
+```
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/templates/next.js/chatbot)
+Then replace all `****` values in `.env.local`.
 
-## Running locally
+### Required (local development)
 
-You will need to use the environment variables [defined in `.env.example`](.env.example) to run Chatbot. It's recommended you use [Vercel Environment Variables](https://vercel.com/docs/projects/environment-variables) for this, but a `.env` file is all that is necessary.
+- `AUTH_SECRET` - session and auth encryption secret
+- `AI_GATEWAY_API_KEY` - required when running outside Vercel
+- `POSTGRES_URL` - required for DB operations and migrations
 
-> Note: You should not commit your `.env` file or it will expose secrets that will allow others to control access to your various AI and authentication provider accounts.
+### Optional (can run without these initially)
 
-1. Install Vercel CLI: `npm i -g vercel`
-2. Link local instance with Vercel and GitHub accounts (creates `.vercel` directory): `vercel link`
-3. Download your environment variables: `vercel env pull`
+- `REDIS_URL` - enables production rate limiting/resumable stream support
+- `BLOB_READ_WRITE_TOKEN` - required for blob/file storage features
+
+> Important: this project reads migrations from `.env.local` (`lib/db/migrate.ts`), so setting only `.env` is not enough for `pnpm db:migrate`.
+
+## Local Quickstart
 
 ```bash
 pnpm install
-pnpm db:migrate # Setup database or apply latest database changes
+pnpm db:migrate
 pnpm dev
 ```
 
-Your app template should now be running on [localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000).
+
+## Common Commands
+
+- `pnpm dev` - run development server
+- `pnpm build` - run migrations and build production app
+- `pnpm start` - start production server
+- `pnpm db:migrate` - apply database migrations
+- `pnpm db:studio` - open Drizzle Studio
+- `pnpm check` - run lint/check tools
+- `pnpm fix` - auto-fix issues where possible
+
+## Model Providers
+
+This app uses Vercel AI Gateway to route models defined in `lib/ai/models.ts`.
+
+- On Vercel: OIDC auth is handled automatically.
+- Locally/non-Vercel: you must set `AI_GATEWAY_API_KEY`.
+
+You can also switch to direct providers via AI SDK if desired.
+
+## Deploy
+
+Deploy on Vercel using the template:
+
+[Deploy with Vercel](https://vercel.com/templates/next.js/chatbot)
+
+## Troubleshooting
+
+### `POSTGRES_URL not defined, skipping migrations`
+
+Cause: `pnpm db:migrate` cannot find `POSTGRES_URL` in `.env.local`.
+
+Fix:
+
+1. Ensure `.env.local` exists.
+2. Add `POSTGRES_URL=...` to `.env.local`.
+3. Re-run `pnpm db:migrate`.
+
+### `AI Gateway` authentication errors locally
+
+Set `AI_GATEWAY_API_KEY` in `.env.local` and restart the dev server.
+
+## Security Notes
+
+- Never commit `.env`, `.env.local`, or real secrets.
+- Keep `.env.example` with placeholders only.
